@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChatGPT UPI Upgrade — Faisal Tools</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      --bg: #0b0d10;
+      --panel: #14171c;
+      --panel-2: #1b1f26;
+      --border: #262b33;
+      --text: #e6e8eb;
+      --muted: #9aa3ad;
+      --accent: #9333ea; /* Purple accent theme for UPI */
+      --accent-hover: #7e22ce;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .logo {
+      width: 36px; height: 36px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #9333ea, #7e22ce);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; color: white; font-size: 18px;
+    }
+    h1 { font-size: 22px; margin: 0; font-weight: 600; }
+    .subtitle { color: var(--muted); font-size: 13px; margin: 2px 0 0; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 820px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .card h2 {
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 0 0 16px;
+      font-weight: 600;
+    }
+    .row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .row.inline {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .hint {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: var(--panel-2);
+      border: 1px solid var(--border);
+      transition: .2s;
+      border-radius: 24px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 16px;
+      width: 16px;
+      left: 3px;
+      bottom: 3px;
+      background-color: var(--muted);
+      transition: .2s;
+      border-radius: 50%;
+    }
+    input:checked + .slider {
+      background-color: var(--accent);
+      border-color: var(--accent);
+    }
+    input:checked + .slider:before {
+      transform: translateX(20px);
+      background-color: white;
+    }
+    input[type="text"], input[type="password"], select, textarea {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 13px;
+      font-family: inherit;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input[type="text"]:focus, input[type="password"]:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+    textarea {
+      resize: vertical;
+      min-height: 110px;
+      font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.5;
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .pill.ok {
+      background: rgba(147,51,234,0.12);
+      border-color: rgba(147,51,234,0.4);
+      color: #c084fc;
+    }
+    .pill.bad {
+      background: rgba(239,68,68,0.1);
+      border-color: rgba(239,68,68,0.4);
+      color: #fca5a5;
+    }
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 28px 0 12px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-title .badge {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 8px;
+      background: var(--accent);
+      color: white;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+    .result {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-top: 16px;
+    }
+    .result.ok { border-color: rgba(147,51,234,0.5); }
+    .result.err { border-color: rgba(239,68,68,0.5); }
+    .result-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .result-head h3 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .link-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      word-break: break-all;
+      color: #c084fc;
+      margin-bottom: 10px;
+    }
+    .spinner {
+      display: inline-block;
+      width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    details summary {
+      cursor: pointer;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 6px 0;
+      user-select: none;
+    }
+    details[open] summary { color: var(--text); }
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    button {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+    button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--accent);
+      color: white;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      transition: all 0.2s;
+      pointer-events: none;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .tab {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tab.active {
+      color: var(--accent);
+      background: rgba(147,51,234,0.1);
+      border-color: rgba(147,51,234,0.35);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">₹</div>
+      <div>
+        <h1>ChatGPT UPI Upgrade Generator</h1>
+        <p class="subtitle">Direct UPI QR Code generator for ChatGPT Plus & Team workspace upgrades.</p>
+      </div>
+    </header>
+
+    <div class="section-title">Session <span class="badge">REQUIRED</span></div>
+    <div class="card">
+      <div class="row">
+        <div style="display:flex; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:6px;">
+          <label for="session_input" style="flex:1; min-width:0; margin-bottom:0;">Paste full <a href="https://chatgpt.com/api/auth/session" target="_blank" rel="noopener" style="color: var(--accent); text-decoration: underline; font-family: 'JetBrains Mono', monospace; font-size: 11px;">chatgpt.com/api/auth/session</a> JSON</label>
+          <div style="flex-shrink:0;">
+            <button type="button" id="session_paste" style="padding:6px 12px; font-size:12px;">📋 Paste</button>
+          </div>
+        </div>
+        <textarea id="session_input" spellcheck="false" placeholder='{"user":{...},"accessToken":"eyJ...","expires":"..."}'></textarea>
+        <div class="pill-row" id="session_status">
+          <span class="pill" id="pill_token">token: empty</span>
+          <span class="pill" id="pill_email">email: —</span>
+          <span class="pill" id="pill_plan">plan: —</span>
+          <span class="pill" id="pill_expires">expires: —</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">Session Cookies <span class="hint" style="font-weight:400">(optional - to bypass Sentinel approval block)</span></div>
+    <div class="card">
+      <div class="row">
+        <label for="cookies_input">Cookie Header</label>
+        <textarea id="cookies_input" style="height:60px;" spellcheck="false" placeholder="oai-did=...; __cf_bm=...; oai-sc=..."></textarea>
+        <span class="hint">Copy the Cookie header of any ChatGPT.com request in your browser's Developer Tools (Network tab) and paste it here. This includes the 'oai-sc' cookie needed for Sentinel approval.</span>
+      </div>
+    </div>
+
+    <div class="actions" style="margin-top: 20px;">
+      <button class="primary" id="upi_btn">Generate UPI QR Code</button>
+      <button id="reset_btn">Reset</button>
+    </div>
+
+    <div id="result_panel" style="display:none"></div>
+
+    <div class="section-title">Proxies <span class="hint" style="font-weight:400">(optional)</span></div>
+    <div class="card">
+      <div class="grid" style="gap:14px; grid-template-columns: 1fr 1fr;">
+        <div class="row">
+          <label for="proxy_input">Promo Proxy (Japan / Brazil / etc.)</label>
+          <input type="text" id="proxy_input" placeholder="http://user:pass@host:port  or  socks5://host:port" />
+          <span class="hint">Used for initial ChatGPT checkout to get the promo.</span>
+        </div>
+        <div class="row">
+          <label for="payment_proxy_input">Payment Proxy (India)</label>
+          <input type="text" id="payment_proxy_input" placeholder="http://user:pass@host:port  or  socks5://host:port" />
+          <span class="hint">Used for Stripe confirm and ChatGPT Sentinel approval.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">Billing & Plan Details</div>
+    <div class="grid">
+      <div class="card">
+        <h2>Plan Settings</h2>
+        <div class="row">
+          <label for="plan_name">Plan Type</label>
+          <select id="plan_name">
+            <option value="chatgptplusplan">ChatGPT Plus ($20/mo)</option>
+            <option value="chatgptteamplan">ChatGPT Team Workspace</option>
+          </select>
+        </div>
+        <div class="row">
+          <label for="cancel_url">Cancel URL</label>
+          <input type="text" id="cancel_url" value="https://chatgpt.com/#pricing" />
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Stripe Custom Checkout Context</h2>
+        <div class="row">
+          <label>Country (Locked)</label>
+          <input type="text" readonly value="IN (India)" style="opacity: 0.7;" />
+        </div>
+        <div class="row">
+          <label>Currency (Locked)</label>
+          <input type="text" readonly value="INR (Rupees)" style="opacity: 0.7;" />
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Promo Campaign</h2>
+        <div class="row inline">
+          <div>
+            <label for="enable_promo">Enable promo campaign</label>
+            <div class="hint">Toggle off to omit the promo_campaign field entirely.</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="enable_promo" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="row" style="margin-top: 10px;">
+          <label for="promo_campaign_id">Promo campaign ID</label>
+          <input type="text" id="promo_campaign_id" value="plus-1-month-free" />
+        </div>
+        <div class="row inline" style="margin-top: 10px;">
+          <div>
+            <label for="is_coupon_from_query_param">Is coupon from query param</label>
+            <div class="hint">Sets is_coupon_from_query_param.</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="is_coupon_from_query_param" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="card" id="team_card" style="grid-column: 1 / -1; display:none;">
+        <h2>Team Plan Options</h2>
+        <div class="grid" style="gap:14px; grid-template-columns: 1fr 1fr;">
+          <div class="row">
+            <label for="workspace_name">Workspace Name</label>
+            <input type="text" id="workspace_name" value="My Workspace" />
+          </div>
+          <div class="row">
+            <label for="price_interval">Billing Interval</label>
+            <select id="price_interval">
+              <option value="month">Month</option>
+              <option value="year">Year</option>
+            </select>
+          </div>
+          <div class="row" style="grid-column: 1 / -1;">
+            <label for="seat_quantity">Seat Quantity (Min 2)</label>
+            <input type="text" id="seat_quantity" value="2" inputmode="numeric" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="grid-column: 1 / -1;">
+        <h2>UPI Billing Details (Required for Stripe verification)</h2>
+        <div class="grid" style="gap:14px; grid-template-columns: 1fr 1fr;">
+          <div class="row">
+            <label for="billing_name">Billing Name</label>
+            <input type="text" id="billing_name" value="Md Faisal" />
+          </div>
+          <div class="row">
+            <label for="billing_email">Billing Email</label>
+            <input type="text" id="billing_email" value="hardyboyfaisal26@gmail.com" />
+          </div>
+          <div class="row">
+            <label for="billing_line1">Address Line 1</label>
+            <input type="text" id="billing_line1" value="Kachhawa Road" />
+          </div>
+          <div class="row">
+            <label for="billing_city">City</label>
+            <input type="text" id="billing_city" value="Varanasi" />
+          </div>
+          <div class="row">
+            <label for="billing_state">State</label>
+            <input type="text" id="billing_state" value="Uttar Pradesh" />
+          </div>
+          <div class="row">
+            <label for="billing_postal_code">Postal Code / Pincode</label>
+            <input type="text" id="billing_postal_code" value="221313" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Copied to clipboard</div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    const state = {
+      session: null,
+      accessToken: null,
+      fingerprint: null,
+    };
+
+    const inputs = [
+      'plan_name', 'cancel_url', 'proxy_input', 'payment_proxy_input', 'cookies_input',
+      'workspace_name', 'price_interval', 'seat_quantity',
+      'billing_name', 'billing_email', 'billing_line1', 'billing_city', 'billing_state', 'billing_postal_code',
+      'enable_promo', 'promo_campaign_id', 'is_coupon_from_query_param',
+    ];
+    inputs.forEach(id => {
+      const el = $(id);
+      if (el) {
+        const ev = el.type === 'checkbox' ? 'change' : 'input';
+        el.addEventListener(ev, onAnyInput);
+      }
+    });
+
+    function isTeamPlan() {
+      return $('plan_name').value === 'chatgptteamplan';
+    }
+
+    function syncPlanMode() {
+      $('team_card').style.display = isTeamPlan() ? '' : 'none';
+    }
+
+    function onAnyInput() {
+      syncPlanMode();
+    }
+
+    function buildPayload() {
+      const planName = $('plan_name').value;
+      const billing = { country: 'IN', currency: 'INR' };
+      const cancelUrl = $('cancel_url').value.trim();
+
+      const payload = {
+        plan_name: planName,
+        billing_details: billing,
+        cancel_url: cancelUrl,
+        checkout_ui_mode: 'custom',
+      };
+
+      if ($('enable_promo').checked) {
+        payload.promo_campaign = {
+          promo_campaign_id: $('promo_campaign_id').value.trim(),
+          is_coupon_from_query_param: $('is_coupon_from_query_param').checked
+        };
+      }
+
+      if (isTeamPlan()) {
+        const seats = parseInt($('seat_quantity').value, 10);
+        payload.entry_point = 'team_workspace_purchase_modal';
+        payload.team_plan_data = {
+          workspace_name: $('workspace_name').value.trim(),
+          price_interval: $('price_interval').value,
+          seat_quantity: Number.isFinite(seats) && seats >= 2 ? seats : 2,
+        };
+      }
+
+      return payload;
+    }
+
+    function parseSession(raw) {
+      raw = (raw || '').trim();
+      if (!raw) return { token: null, session: null };
+      if (raw.startsWith('eyJ') && !raw.startsWith('{')) {
+        return { token: raw, session: { accessToken: raw } };
+      }
+      try {
+        const obj = JSON.parse(raw);
+        if (obj && typeof obj === 'object') {
+          return { token: obj.accessToken || null, session: obj };
+        }
+      } catch {}
+      return { token: null, session: null };
+    }
+
+    function fmtExpires(iso) {
+      if (!iso) return '—';
+      const d = new Date(iso);
+      if (isNaN(d)) return iso;
+      const ms = d.getTime() - Date.now();
+      const days = Math.floor(ms / 86400000);
+      return ms < 0 ? `${d.toISOString().slice(0, 10)} (expired)` : `${d.toISOString().slice(0, 10)} (${days}d left)`;
+    }
+
+    function updateSession() {
+      const { token, session } = parseSession($('session_input').value);
+      state.accessToken = token;
+      state.session = session;
+
+      const tokPill = $('pill_token');
+      if (token) {
+        tokPill.textContent = `token: ${token.slice(0, 8)}…${token.slice(-6)}`;
+        tokPill.className = 'pill ok';
+      } else {
+        tokPill.textContent = 'token: empty';
+        tokPill.className = 'pill bad';
+      }
+
+      const email = session?.user?.email;
+      const plan = session?.account?.planType;
+      const expires = session?.expires;
+
+      $('pill_email').textContent = 'email: ' + (email || '—');
+      $('pill_email').className = 'pill' + (email ? ' ok' : '');
+
+      $('pill_plan').textContent = 'plan: ' + (plan || '—');
+      $('pill_plan').className = 'pill' + (plan ? ' ok' : '');
+
+      $('pill_expires').textContent = 'expires: ' + fmtExpires(expires);
+      const expiredFlag = expires && new Date(expires).getTime() < Date.now();
+      $('pill_expires').className = 'pill' + (expires ? (expiredFlag ? ' bad' : ' ok') : '');
+    }
+
+    $('session_input').addEventListener('input', updateSession);
+
+    $('session_paste').addEventListener('click', async () => {
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text && text.trim()) {
+          $('session_input').value = text;
+          updateSession();
+          showToast('Pasted from clipboard');
+        }
+      } catch {
+        showToast('Clipboard access denied — paste manually');
+      }
+    });
+
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[c]));
+    }
+
+    let countdownInterval = null;
+
+    function renderResult({ ok, title, link, status, body, error, proxyUsed, qrCode }) {
+      if (countdownInterval) {
+        clearInterval(countdownInterval);
+        countdownInterval = null;
+      }
+
+      const panel = $('result_panel');
+      panel.style.display = '';
+      panel.className = 'result ' + (ok ? 'ok' : 'err');
+
+      const statusBadge = status != null ? `<span class="pill ${ok ? 'ok' : 'bad'}">HTTP ${status}</span>` : '';
+      const proxyBadge = proxyUsed ? '<span class="pill ok">via proxy</span>' : '<span class="pill">direct</span>';
+
+      let html = `
+        <div class="result-head">
+          <h3>${escapeHtml(title)}</h3>
+          <div class="pill-row" style="margin:0">${statusBadge}${proxyBadge}</div>
+        </div>
+      `;
+
+      if (qrCode) {
+        const expiresAtMs = qrCode.expires_at * 1000;
+        html += `
+          <div style="display:flex; flex-direction:column; align-items:center; background:var(--panel-2); border:1px solid var(--border); border-radius:12px; padding:24px; margin-bottom:14px;">
+            <div style="font-size:13px; color:var(--muted); margin-bottom:10px;">Scan with GPay, PhonePe, Paytm or any UPI app</div>
+            <img src="${qrCode.image_url_svg || qrCode.image_url_png}" style="width:220px; height:220px; border-radius:8px; background:white; padding:10px; box-shadow:0 8px 24px rgba(0,0,0,0.3);" id="upi_qr_img" />
+            
+            <div style="margin-top:16px; font-weight:600; font-size:14px; color:#fbbf24;" id="upi_timer">Expires in: --:--</div>
+            <div class="actions" style="margin-top:14px;">
+              <a href="${qrCode.image_url_svg || qrCode.image_url_png}" download="upi-qr.svg" class="tab active" style="text-decoration:none; padding:8px 14px; font-size:12px; border:1px solid rgba(147,51,234,0.35);">Download QR</a>
+              <a href="${qrCode.hosted_instructions_url}" target="_blank" rel="noopener" class="tab" style="text-decoration:none; padding:8px 14px; font-size:12px; border:1px solid var(--border);">Instructions Page ↗</a>
+            </div>
+          </div>
+        `;
+
+        countdownInterval = setInterval(() => {
+          const diff = expiresAtMs - Date.now();
+          if (diff <= 0) {
+            clearInterval(countdownInterval);
+            $('upi_timer').textContent = "Expired";
+            $('upi_timer').style.color = "var(--danger)";
+            $('upi_qr_img').style.filter = "grayscale(100%) opacity(30%)";
+          } else {
+            const minutes = Math.floor(diff / 60000);
+            const seconds = Math.floor((diff % 60000) / 1000);
+            $('upi_timer').textContent = `Expires in: ${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+          }
+        }, 1000);
+
+      } else if (error) {
+        html += `<div class="link-box" style="color:#fca5a5">${escapeHtml(error)}</div>`;
+      }
+
+      if (body !== undefined) {
+        html += `<details ${ok && qrCode ? '' : 'open'}>
+          <summary>Full response</summary>
+          <pre style="margin-top:8px;background:#0a0c0f;border:1px solid var(--border);border-radius:8px;padding:12px;max-height:320px;overflow:auto">${escapeHtml(JSON.stringify(body, null, 2))}</pre>
+        </details>`;
+      }
+
+      panel.innerHTML = html;
+      panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    async function runUPI() {
+      updateSession();
+      if (!state.accessToken) {
+        renderResult({ ok: false, title: 'Missing access token', error: 'Paste the full /api/auth/session JSON or an accessToken first.' });
+        return;
+      }
+      const btn = $('upi_btn');
+      const originalText = btn.textContent;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>Generating QR…';
+
+      const payload = buildPayload();
+      const promoProxy = $('proxy_input').value.trim();
+      const paymentProxy = $('payment_proxy_input').value.trim();
+
+      try {
+        const resp = await fetch('/api/checkout', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Client-Fingerprint': state.fingerprint || '',
+          },
+          body: JSON.stringify({
+            accessToken: state.accessToken,
+            payload,
+            proxy: promoProxy,
+          }),
+        });
+        const data = await resp.json();
+
+        if (!resp.ok || data.status < 200 || data.status >= 300) {
+          renderResult({
+            ok: false,
+            title: 'Backend error',
+            error: data.error || (data.response && data.response.error && data.response.error.message) || `HTTP ${resp.status}`,
+            body: data,
+            proxyUsed: !!promoProxy,
+          });
+          return;
+        }
+
+        const session_id = data.response?.checkout_session_id || data.response?.session_id || data.response?.id;
+        const public_key = data.response?.publishable_key || data.response?.public_key;
+        const expected_amount = data.response?.total_summary?.due || data.response?.total || null;
+        const processor_entity = data.response?.processor_entity || "openai_llc";
+
+        if (!session_id || !public_key) {
+          renderResult({
+            ok: false,
+            title: 'Incompatible session',
+            error: 'Failed to extract checkout session ID or publishable key from ChatGPT response.',
+            body: data.response,
+            proxyUsed: !!promoProxy,
+          });
+          return;
+        }
+
+        const billing = {
+          name: $('billing_name').value.trim(),
+          email: $('billing_email').value.trim(),
+          line1: $('billing_line1').value.trim(),
+          city: $('billing_city').value.trim(),
+          state: $('billing_state').value.trim(),
+          postal_code: $('billing_postal_code').value.trim(),
+        };
+
+        const cookies = $('cookies_input').value.trim();
+
+        const upiResp = await fetch('/api/upi-qr', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Client-Fingerprint': state.fingerprint || '',
+          },
+          body: JSON.stringify({
+            session_id,
+            public_key,
+            billing_details: billing,
+            expected_amount: expected_amount ? String(expected_amount) : "",
+            proxy: paymentProxy,
+            accessToken: state.accessToken,
+            processor_entity,
+            cookies,
+          }),
+        });
+
+        const upiData = await upiResp.json();
+
+        if (!upiResp.ok || upiData.error) {
+          renderResult({
+            ok: false,
+            title: 'Stripe confirmation failed',
+            error: upiData.error || `HTTP ${upiResp.status}`,
+            body: upiData,
+            proxyUsed: !!paymentProxy,
+          });
+          return;
+        }
+
+        if (upiData.qr_code) {
+          renderResult({
+            ok: true,
+            title: 'UPI QR Code generated successfully',
+            qrCode: upiData.qr_code,
+            status: 200,
+            proxyUsed: !!paymentProxy,
+            body: upiData
+          });
+        } else {
+          renderResult({
+            ok: false,
+            title: 'QR Code not returned',
+            error: upiData.error || 'The payment session is not eligible or action is missing.',
+            body: upiData,
+            proxyUsed: !!paymentProxy,
+          });
+        }
+
+      } catch (e) {
+        renderResult({
+          ok: false,
+          title: 'Request failed',
+          error: String(e),
+          proxyUsed: !!paymentProxy,
+        });
+      } finally {
+        btn.disabled = false;
+        btn.textContent = originalText;
+      }
+    }
+
+    $('upi_btn').addEventListener('click', runUPI);
+
+    $('reset_btn').addEventListener('click', () => {
+      try { localStorage.removeItem('upi_checkout_config_v1'); } catch {}
+      $('session_input').value = '';
+      $('proxy_input').value = '';
+      $('payment_proxy_input').value = '';
+      $('cookies_input').value = '';
+      $('plan_name').value = 'chatgptplusplan';
+      $('cancel_url').value = 'https://chatgpt.com/#pricing';
+      $('workspace_name').value = 'My Workspace';
+      $('price_interval').value = 'month';
+      $('seat_quantity').value = '2';
+      $('billing_name').value = 'Md Faisal';
+      $('billing_email').value = 'hardyboyfaisal26@gmail.com';
+      $('billing_line1').value = 'Kachhawa Road';
+      $('billing_city').value = 'Varanasi';
+      $('billing_state').value = 'Uttar Pradesh';
+      $('billing_postal_code').value = '221313';
+      $('enable_promo').checked = true;
+      $('promo_campaign_id').value = 'plus-1-month-free';
+      $('is_coupon_from_query_param').checked = true;
+      syncPlanMode();
+      updateSession();
+    });
+
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => t.classList.remove('show'), 1600);
+    }
+
+    const STORAGE_KEY = 'upi_checkout_config_v1';
+    const PERSISTED_FIELDS = [
+      'proxy_input', 'payment_proxy_input', 'cookies_input', 'plan_name', 'cancel_url',
+      'workspace_name', 'price_interval', 'seat_quantity',
+      'billing_name', 'billing_email', 'billing_line1', 'billing_city', 'billing_state', 'billing_postal_code',
+      'enable_promo', 'promo_campaign_id', 'is_coupon_from_query_param',
+    ];
+
+    function saveConfig() {
+      try {
+        const data = {};
+        for (const id of PERSISTED_FIELDS) {
+          const el = $(id);
+          if (el) {
+            data[id] = el.type === 'checkbox' ? el.checked : el.value;
+          }
+        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch {}
+    }
+
+    function loadConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (!data || typeof data !== 'object') return;
+        for (const id of PERSISTED_FIELDS) {
+          const el = $(id);
+          if (el && data[id] !== undefined) {
+            if (el.type === 'checkbox') {
+              el.checked = !!data[id];
+            } else {
+              el.value = data[id];
+            }
+          }
+        }
+      } catch {}
+    }
+
+    let _saveTimer = null;
+    function scheduleSave() {
+      clearTimeout(_saveTimer);
+      _saveTimer = setTimeout(saveConfig, 250);
+    }
+    for (const id of PERSISTED_FIELDS) {
+      const el = $(id);
+      if (el) {
+        const ev = el.type === 'checkbox' ? 'change' : 'input';
+        el.addEventListener(ev, scheduleSave);
+      }
+    }
+
+    loadConfig();
+    syncPlanMode();
+    updateSession();
+
+    async function computeFingerprint() {
+      const parts = [];
+      parts.push(navigator.userAgent || '');
+      parts.push(navigator.language || '');
+      parts.push((navigator.languages || []).join(','));
+      parts.push(navigator.platform || '');
+      parts.push(String(navigator.hardwareConcurrency || 0));
+      parts.push(String(navigator.deviceMemory || 0));
+      parts.push(screen.width + 'x' + screen.height + 'x' + screen.colorDepth);
+      try { parts.push(Intl.DateTimeFormat().resolvedOptions().timeZone || ''); } catch { parts.push(''); }
+      parts.push(String(new Date().getTimezoneOffset()));
+      try {
+        const c = document.createElement('canvas');
+        c.width = 240; c.height = 60;
+        const ctx = c.getContext('2d');
+        ctx.textBaseline = 'top';
+        ctx.font = '14px Arial';
+        ctx.fillStyle = '#f60';
+        ctx.fillRect(0, 0, 100, 30);
+        ctx.fillStyle = '#069';
+        ctx.fillText('fp-v1-\u2713', 2, 15);
+        ctx.fillStyle = 'rgba(102,204,0,0.7)';
+        ctx.fillText('fp-v1-\u2713', 4, 17);
+        parts.push(c.toDataURL());
+      } catch { parts.push('no-canvas'); }
+      try {
+        const c = document.createElement('canvas');
+        const gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+        if (gl) {
+          const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+          if (dbg) {
+            parts.push(String(gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL) || ''));
+            parts.push(String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || ''));
+          }
+          parts.push(String(gl.getParameter(gl.VERSION) || ''));
+        }
+      } catch {}
+      const raw = parts.join('||');
+      const enc = new TextEncoder().encode(raw);
+      const hashBuf = await crypto.subtle.digest('SHA-256', enc);
+      return Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function refreshFingerprint() {
+      try {
+        const hex = await computeFingerprint();
+        state.fingerprint = hex;
+      } catch {}
+    }
+    refreshFingerprint();
+  </script>
+</body>
+</html>
