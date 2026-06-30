@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi Double-Check Kriptografi Token & Fingerprint</title>
+    
+    <!-- Premium Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Library Fingerprint -->
+    <script src="fingerprint.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #080c14;
+            --card-bg: rgba(17, 24, 39, 0.7);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --accent-primary: #3b82f6; /* Blue */
+            --accent-secondary: #ec4899; /* Pink */
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.12) 0px, transparent 40%),
+                radial-gradient(at 100% 100%, rgba(236, 72, 153, 0.1) 0px, transparent 40%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 800px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #3b82f6, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            backdrop-filter: blur(12px);
+            padding: 1.5rem;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .badge {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.6rem;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .badge-info {
+            background: rgba(59, 130, 246, 0.15);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        input {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-color);
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            color: white;
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: var(--accent-primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.25rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            font-size: 0.9rem;
+            flex: 1;
+            min-width: 120px;
+        }
+
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        button.btn-secondary {
+            background: #374151;
+        }
+
+        button.btn-danger {
+            background: var(--danger);
+        }
+
+        button.btn-warning {
+            background: var(--warning);
+            color: black;
+        }
+
+        /* Console Output styling */
+        .console {
+            background: #04060a;
+            border: 1px solid #1f2937;
+            border-radius: 12px;
+            padding: 1rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+            height: 300px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .console-line {
+            line-height: 1.5;
+            word-break: break-all;
+        }
+
+        .c-system { color: #9ca3af; }
+        .c-success { color: var(--success); }
+        .c-error { color: var(--danger); }
+        .c-warn { color: var(--warning); }
+        .c-info { color: #60a5fa; }
+
+        /* DB Table */
+        .db-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        .db-table th, .db-table td {
+            padding: 0.6rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .db-table th {
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .db-table td {
+            font-family: 'Fira Code', monospace;
+        }
+
+        .status-pill {
+            background: #1f2937;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+        }
+
+        .status-pill.success { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+        .status-pill.danger { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header class="full-width">
+            <h1>Simulasi Sistem Keamanan Akun</h1>
+            <p>Demo Kombinasi Kriptografi Token Tersembunyi (Double-Check) & Fingerprint untuk Mencegah Kloning</p>
+        </header>
+
+        <!-- Kiri: Control Panel -->
+        <div class="card">
+            <div class="card-title">
+                <span>Kontrol Simulasi</span>
+                <span class="badge badge-info">Client Side</span>
+            </div>
+            
+            <div class="form-group">
+                <label>Informasi Perangkat Anda Saat Ini:</label>
+                <div style="font-size: 0.8rem; font-family: 'Fira Code', monospace; background: rgba(0,0,0,0.2); padding: 0.75rem; border-radius: 8px;">
+                    <div>FP Hash: <span id="client-fp" style="color: #60a5fa;">Sedang menghitung...</span></div>
+                    <div style="margin-top: 0.25rem;">Stored Token: <span id="client-token" style="color: #ec4899;">Tidak Ada</span></div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="username">Nama Pengguna (Username):</label>
+                <input type="text" id="username" placeholder="Masukkan username, misal: mafia_king" value="pemain_satu">
+            </div>
+
+            <div class="btn-group">
+                <button onclick="registerAccount()">Daftar Akun Baru</button>
+                <button onclick="loginAccount()" class="btn-secondary">Login Masuk</button>
+            </div>
+
+            <div class="card-title" style="border-top: 1px solid var(--border-color); padding-top: 1rem; margin-top: 0.5rem;">
+                <span>Simulasi Kondisi Curang / Pindah Alat</span>
+            </div>
+
+            <div class="btn-group">
+                <!-- Simulasikan kloning: Mencoba login/daftar akun lain di browser yang sama tanpa hapus token -->
+                <button onclick="simulateCloneAttempt()" class="btn-warning">Simulasi Kloning Akun</button>
+                
+                <!-- Simulasikan ganti device/hapus token: Menghapus token di browser tapi fingerprint tetap sama -->
+                <button onclick="simulateNewDevice()" class="btn-secondary">Simulasi Hapus Token (Pindah HP)</button>
+            </div>
+        </div>
+
+        <!-- Kanan: Database Mock (Server Side) -->
+        <div class="card">
+            <div class="card-title">
+                <span>Database Mock Server</span>
+                <span class="badge badge-info" style="background: rgba(236, 72, 153, 0.15); color: #f472b6; border: 1px solid rgba(236, 72, 153, 0.3);">Server Side</span>
+            </div>
+            
+            <div style="flex-grow: 1; overflow-y: auto; max-height: 200px; border: 1px solid var(--border-color); border-radius: 8px;">
+                <table class="db-table">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Fingerprint Hash</th>
+                            <th>Device Token</th>
+                        </tr>
+                    </thead>
+                    <tbody id="db-body">
+                        <tr>
+                            <td colspan="3" style="text-align: center; color: var(--text-secondary);">Database Kosong</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <button onclick="resetMockDB()" class="btn-danger" style="margin-top: auto;">Reset Database & Token</button>
+        </div>
+
+        <!-- Full Width: Realtime System Logs / Console -->
+        <div class="card full-width">
+            <div class="card-title">Log Proses Server (Keputusan Logika Keamanan)</div>
+            <div class="console" id="console-logs">
+                <div class="console-line c-system">[SISTEM] Simulasi diinisialisasi. Menghitung sidik jari browser...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. MOCK DATABASE (Disimpan di LocalStorage simulasi khusus db) ---
+        const DB_KEY = "mafia_mock_database";
+        
+        function getDB() {
+            return JSON.parse(localStorage.getItem(DB_KEY)) || {};
+        }
+
+        function saveDB(db) {
+            localStorage.setItem(DB_KEY, JSON.stringify(db));
+            renderDB();
+        }
+
+        function renderDB() {
+            const db = getDB();
+            const tbody = document.getElementById('db-body');
+            const keys = Object.keys(db);
+            
+            if (keys.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="3" style="text-align: center; color: var(--text-secondary);">Database Kosong</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = keys.map(username => {
+                const user = db[username];
+                return `
+                    <tr>
+                        <td><strong>${username}</strong></td>
+                        <td title="${user.fingerprint}">${user.fingerprint.substring(0, 10)}...</td>
+                        <td title="${user.deviceToken}">${user.deviceToken.substring(0, 10)}...</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // --- 2. CLIENT STORAGE MANAGEMENT (Token tersimpan di perangkat user) ---
+        const CLIENT_TOKEN_KEY = "mafia_device_token";
+        
+        function getClientDeviceToken() {
+            return localStorage.getItem(CLIENT_TOKEN_KEY) || "";
+        }
+
+        function setClientDeviceToken(token) {
+            localStorage.setItem(CLIENT_TOKEN_KEY, token);
+            document.getElementById('client-token').innerText = token ? token.substring(0, 15) + "..." : "Tidak Ada";
+        }
+
+        // --- 3. CONSOLE LOGGING ---
+        function writeLog(text, type = "system") {
+            const consoleBox = document.getElementById('console-logs');
+            const line = document.createElement('div');
+            line.className = `console-line c-${type}`;
+            const time = new Date().toLocaleTimeString();
+            line.innerText = `[${time}] ${text}`;
+            consoleBox.appendChild(line);
+            consoleBox.scrollTop = consoleBox.scrollHeight;
+        }
+
+        // --- 4. SERVER MOCK LOGIC (Double Check Kriptografi) ---
+        // Ini adalah simulasi kode yang seharusnya berjalan di server backend Anda (Node.js/Python/PHP)
+        function mockServerProcess(username, clientFingerprint, clientToken, action) {
+            const db = getDB();
+            
+            writeLog(`[SERVER] Menerima request ${action.toUpperCase()} untuk User: "${username}"`, "info");
+            writeLog(`[SERVER] Data dikirim client -> FP: ${clientFingerprint.substring(0, 10)}..., Token: ${clientToken ? clientToken.substring(0, 10) + '...' : 'TIDAK ADA'}`, "system");
+
+            // JIKA AKSI: PENDAFTARAN (REGISTER)
+            if (action === "register") {
+                if (db[username]) {
+                    writeLog(`[SERVER CANCEL] Pendaftaran gagal: Username "${username}" sudah terdaftar di database!`, "error");
+                    return { success: false, error: "Username sudah ada." };
+                }
+
+                // Cek apakah Fingerprint sudah terdaftar di akun lain
+                let existingUserWithFp = null;
+                for (const u in db) {
+                    if (db[u].fingerprint === clientFingerprint) {
+                        existingUserWithFp = u;
+                        break;
+                    }
+                }
+
+                if (existingUserWithFp) {
+                    // Fingerprint bentrok, sekarang kita cek Token Tersembunyi
+                    if (clientToken && clientToken === db[existingUserWithFp].deviceToken) {
+                        // Token cocok dengan Akun lama. Berarti ini 100% ORANG YANG SAMA mencoba membuat akun baru (KLONING)
+                        writeLog(`[BLOCKED] Terdeteksi Kloning! Browser ini sudah memiliki Akun "${existingUserWithFp}" (Token Cocok). Dilarang mendaftar Akun baru "${username}"!`, "error");
+                        return { success: false, error: "Kloning akun dilarang! Perangkat ini telah terikat dengan akun lain." };
+                    } else {
+                        // FP sama tapi tidak memiliki Token. Kemungkinan adalah bentrokan sidik jari tidak disengaja (orang berbeda dengan HP sama)
+                        writeLog(`[PASSED] Ada kemiripan Fingerprint dengan "${existingUserWithFp}", tetapi Token tidak terdeteksi/berbeda. Diasumsikan perangkat fisik berbeda (Orang Lain). Pendaftaran diizinkan.`, "warn");
+                    }
+                }
+
+                // Buat Token Kriptografi Acak Baru untuk perangkat ini
+                const newDeviceToken = "tok_" + Math.random().toString(36).substring(2) + Math.random().toString(36).substring(2);
+                
+                // Simpan ke DB
+                db[username] = {
+                    fingerprint: clientFingerprint,
+                    deviceToken: newDeviceToken
+                };
+                saveDB(db);
+
+                writeLog(`[SUCCESS] User "${username}" berhasil terdaftar! Mengirimkan token baru ke perangkat...`, "success");
+                return { success: true, deviceToken: newDeviceToken };
+            }
+
+            // JIKA AKSI: LOGIN
+            if (action === "login") {
+                const userRecord = db[username];
+                if (!userRecord) {
+                    writeLog(`[SERVER CANCEL] Login gagal: Username "${username}" belum terdaftar!`, "error");
+                    return { success: false, error: "Username tidak ditemukan." };
+                }
+
+                // Cek 1: Apakah fingerprint cocok?
+                const isFpMatch = (userRecord.fingerprint === clientFingerprint);
+                
+                // Cek 2: Apakah Token di browser cocok?
+                const isTokenMatch = (clientToken && userRecord.deviceToken === clientToken);
+
+                if (isFpMatch && isTokenMatch) {
+                    writeLog(`[SUCCESS] Login sukses untuk "${username}". Sidik jari dan Token Perangkat Cocok!`, "success");
+                    return { success: true };
+                }
+
+                if (isFpMatch && !isTokenMatch) {
+                    // Kasus: Fingerprint cocok, tapi token hilang/berbeda
+                    // Ini bisa terjadi jika pemain berganti browser di PC yang sama, atau sengaja menghapus LocalStorage.
+                    writeLog(`[WARN] Login "${username}" terdeteksi: Fingerprint cocok tapi Token Hilang/Berbeda. Butuh verifikasi tambahan!`, "warn");
+                    
+                    // Di dunia nyata: Di sini Anda memicu email OTP / SMS
+                    writeLog(`[SERVER] Meminta OTP kepada user. (Disimulasikan lolos otomatis demi demo, memperbarui token...)`, "info");
+                    
+                    // Perbarui Token Kriptografi
+                    const updatedToken = "tok_" + Math.random().toString(36).substring(2);
+                    db[username].deviceToken = updatedToken;
+                    saveDB(db);
+                    
+                    return { success: true, deviceToken: updatedToken };
+                }
+
+                if (!isFpMatch && isTokenMatch) {
+                    // Kasus: Pindah perangkat (HP baru), tapi dia entah bagaimana memiliki token (mungkin copy data browser)
+                    // Perbolehkan login dan perbarui database dengan fingerprint HP yang baru
+                    writeLog(`[SUCCESS] Login berhasil untuk "${username}" di perangkat baru. Fingerprint baru didaftarkan.`, "success");
+                    db[username].fingerprint = clientFingerprint;
+                    saveDB(db);
+                    return { success: true };
+                }
+
+                // Jika dua-duanya tidak cocok
+                writeLog(`[BLOCKED] Login ditolak! Perangkat ini sama sekali tidak terikat dengan akun "${username}".`, "error");
+                return { success: false, error: "Perangkat tidak dikenal untuk akun ini." };
+            }
+        }
+
+        // --- 5. CLIENT INTERACTION FUNCTIONS ---
+        let globalFingerprint = "";
+
+        async function computeFp() {
+            try {
+                const fp = await BrowserFingerprint.get();
+                globalFingerprint = fp;
+                document.getElementById('client-fp').innerText = fp.substring(0, 20) + "...";
+                writeLog(`[CLIENT] Sidik jari browser berhasil dihitung: ${fp.substring(0, 15)}...`, "system");
+                
+                // Set initial token display
+                setClientDeviceToken(getClientDeviceToken());
+            } catch (err) {
+                writeLog(`[CLIENT ERROR] Gagal menghitung fingerprint: ${err.message}`, "error");
+            }
+        }
+
+        async function registerAccount() {
+            const usernameInput = document.getElementById('username').value.trim();
+            if (!usernameInput) {
+                alert("Harap isi username!");
+                return;
+            }
+
+            const currentToken = getClientDeviceToken();
+            
+            // Panggil server (simulasi)
+            const result = mockServerProcess(usernameInput, globalFingerprint, currentToken, "register");
+            
+            if (result.success && result.deviceToken) {
+                // Simpan token baru ke browser client
+                setClientDeviceToken(result.deviceToken);
+                alert(`Pendaftaran Berhasil!\nAkun: ${usernameInput}\nToken Perangkat disimpan di Browser.`);
+            } else {
+                alert("Pendaftaran Gagal: " + (result.error || "Lihat log server"));
+            }
+        }
+
+        async function loginAccount() {
+            const usernameInput = document.getElementById('username').value.trim();
+            if (!usernameInput) {
+                alert("Harap isi username!");
+                return;
+            }
+
+            const currentToken = getClientDeviceToken();
+            
+            // Panggil server (simulasi)
+            const result = mockServerProcess(usernameInput, globalFingerprint, currentToken, "login");
+            
+            if (result.success) {
+                if (result.deviceToken) {
+                    setClientDeviceToken(result.deviceToken);
+                }
+                alert("Login Sukses! Selamat datang di Game Mafia.");
+            } else {
+                alert("Login Gagal: " + (result.error || "Lihat log server"));
+            }
+        }
+
+        // SIMULASI AKAL CURANG: Mencoba mendaftarkan akun baru di browser yang sama tanpa hapus token
+        function simulateCloneAttempt() {
+            writeLog(`[CLIENT] Memulai Simulasi Kloning: Mencoba daftar akun baru di browser yang sama...`, "warn");
+            document.getElementById('username').value = "pemain_kloningan_" + Math.floor(Math.random() * 100);
+            writeLog(`[CLIENT] Silakan tekan tombol 'Daftar Akun Baru' untuk melihat blokir dari server.`, "info");
+        }
+
+        // SIMULASI PINDAH HP / HAPUS TOKEN: Menghapus token di browser lokal
+        function simulateNewDevice() {
+            writeLog(`[CLIENT] Menghapus Token Perangkat di browser lokal (Simulasi Pindah HP / Bersihkan Storage)...`, "warn");
+            setClientDeviceToken("");
+            writeLog(`[CLIENT] Token dihapus! Sekarang fingerprint laptop Anda bersih dari token.`, "success");
+        }
+
+        function resetMockDB() {
+            if (confirm("Reset seluruh data simulasi?")) {
+                localStorage.removeItem(DB_KEY);
+                setClientDeviceToken("");
+                renderDB();
+                document.getElementById('console-logs').innerHTML = `<div class="console-line c-system">[SISTEM] Database telah di-reset ke kondisi awal.</div>`;
+                writeLog("Database server dibersihkan.", "system");
+            }
+        }
+
+        // Inisialisasi awal
+        window.onload = async () => {
+            await computeFp();
+            renderDB();
+        };
+    </script>
+</body>
+</html>
