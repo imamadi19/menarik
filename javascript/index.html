@@ -340,7 +340,7 @@
                 document.getElementById('cli-cmd').innerText = `export ALLOWED_FINGERPRINTS="${hash}" && python3 server.py`;
 
                 // Render components table
-                const components = BrowserFingerprint.getComponents();
+                const components = await BrowserFingerprint.getComponents();
                 const table = document.getElementById('components-table');
                 table.innerHTML = '';
 
